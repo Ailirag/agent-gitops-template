@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: "platform:deployer"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runtime dependencies
+        run: pip install --no-cache-dir pydantic PyYAML httpx croniter pytest
+      - name: Validate all agent manifests
+        run: python -m gt_agent_runtime.cli validate-all --agents-dir agents
+      - name: Run offline test suite
+        run: pytest -v

@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../docs/agent.schema.json
+schema_version: 1
+name: code-review-demo
+description: Гибридный многофазный агент код-ревью (YAML-паспорт + graph.py)
+owner: team-1c
+enabled: false  # шаблон гибридного агента; переключите на true, когда добавите логику и mount allowlist
+mode_live: false
+
+runtime:
+  kind: graph
+  entrypoint: "graph.py:run_pipeline"
+  mode: schedule
+  schedule: "*/10 * * * *"
+  drain_timeout_s: 1800
+  resources:
+    cpus: "2.0"
+    memory: "2g"
+  read_only_mounts:
+    - storesync-ut-prod
+
+llm:
+  base_url: "http://gt-llm-gateway:8060/v1"
+  model: "deepseek-v4.1-flash"
+  api_key_secret: "LLM_GATEWAY_KEY"
+  limits:
+    max_cost_usd: 50.0
+    max_total_tokens: 16000000
+    max_output_tokens: 24000
+    max_requests: 100
+    max_tool_calls: 120
+    max_tool_result_chars: 64000
+    timeout_s: 2700
+
+mcp:
+  networks: ["gt-mcp-internal", "onec-vecgraph_default"]
+  servers:
+    - name: yandex-wiki
+      url: "http://yandex-wiki-mcp-oauth:8022/mcp"
+      token_secret: "WIKI_MCP_TOKEN"
+      allowed_tools:
+        - wiki_get_page
+
+guard:
+  from_status: "review"
+  allowed_transitions: ["inProgress", "readyForTest"]
+  progress_tag: "ии-ревью"
+  subtask_queues: ["ONEAI"]
+
+prompt_file: "prompts/reviewer.md"

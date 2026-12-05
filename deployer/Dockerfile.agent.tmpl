@@ -1,0 +1,16 @@
+# Thin per-agent immutable image (~5s build on top of gt-agent-runtime)
+# Secrets are NEVER copied into the image; they are decrypted by deployer and mounted at runtime.
+ARG BASE_IMAGE=gt-agent-runtime:latest
+FROM ${BASE_IMAGE}
+
+USER root
+COPY --chown=agent:agent . /app/agent/
+RUN rm -f /app/agent/secrets.enc.yaml /app/agent/secrets.yaml
+
+# Optional per-agent Python dependencies (only if requirements.txt exists in agent folder)
+RUN if [ -f /app/agent/requirements.txt ]; then \
+      pip install --no-cache-dir -r /app/agent/requirements.txt; \
+    fi
+
+USER agent
+WORKDIR /app/agent

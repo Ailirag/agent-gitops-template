@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["class", "confidence", "summary", "evidence"],
+  "properties": {
+    "class": {
+      "type": "string",
+      "enum": ["код", "данные", "права", "инфраструктура", "не определено"]
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["высокая", "средняя", "низкая"]
+    },
+    "summary": { "type": "string" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "fact"],
+        "properties": {
+          "source": { "type": "string" },
+          "fact": { "type": "string" }
+        }
+      }
+    }
+  }
+}

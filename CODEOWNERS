@@ -1,0 +1,10 @@
+# Protected paths requiring platform maintainer review before merge to main
+/platform/                  @Ailirag
+/deployer/                  @Ailirag
+/.github/                   @Ailirag
+/.sops.yaml                 @Ailirag
+/AGENTS.md                  @Ailirag
+/CLAUDE.md                  @Ailirag
+/docs/agent.schema.json     @Ailirag
+/docs/INFRA-CATALOG.md      @Ailirag
+/agents/                    @Ailirag

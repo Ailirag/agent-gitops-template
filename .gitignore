@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Never commit plaintext secrets! Only *.enc.yaml (SOPS) and *.example are allowed.
+secrets.yaml
+*.secrets.yaml
+.env
+.env.*
+!.env.example

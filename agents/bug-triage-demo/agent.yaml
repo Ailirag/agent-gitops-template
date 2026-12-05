@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../docs/agent.schema.json
+schema_version: 1
+name: bug-triage-demo
+description: Декларативный агент первичного разбора ошибок 1С (демо в dry-run)
+owner: team-1c
+enabled: true
+mode_live: false
+
+runtime:
+  kind: declarative
+  mode: schedule
+  schedule: "*/15 * * * *"
+  drain_timeout_s: 1800
+  resources:
+    cpus: "1.0"
+    memory: "1g"
+
+llm:
+  base_url: "http://gt-llm-gateway:8060/v1"
+  model: "deepseek-v4.1-flash"
+  api_key_secret: "LLM_GATEWAY_KEY"
+  limits:
+    max_cost_usd: 30.0
+    max_total_tokens: 10000000
+    max_output_tokens: 24000
+    max_requests: 100
+    max_tool_calls: 120
+    max_tool_result_chars: 64000
+    timeout_s: 2700
+
+mcp:
+  networks: ["gt-mcp-internal", "onec-vecgraph_default"]
+  servers:
+    - name: yandex-tracker
+      url: "http://yandex-tracker-mcp-read:8044/mcp"
+      token_secret: "TRACKER_MCP_TOKEN"
+      allowed_tools:
+        - issue_get
+        - issue_get_comments
+        - issue_get_links
+        - issues_find
+    - name: onec-lite
+      url: "http://onec_lite:8010/mcp"
+      allowed_tools:
+        - list_workspaces
+        - fts_search
+        - read_routine
+        - read_module
+
+guard:
+  from_status: "new"
+  allowed_transitions: []
+  progress_tag: "ии-разбор-ошибки"
+  result_tags:
+    - "ИИ_анализ_проведен"
+    - "ИИ_анализ_невозможен"
+  subtask_queues: ["ONEAI"]
+
+prompt_file: "prompt.md"
+schema_file: "schema.json"
+rules_dir: "rules"
+templates_dir: "templates"
+
+select:
+  query: 'Queue: ONE AND Type: "Ошибка" AND Status: "Новый" AND Tags: !"ИИ_анализ_проведен"'
+  max_per_run: 1

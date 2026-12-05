@@ -1,0 +1,8 @@
+# SOPS encryption rules for agent secrets
+# Keep agent.yaml in plaintext for PR review; encrypt only agents/*/secrets.enc.yaml.
+# Generate your deployer keypair with: age-keygen -o deployer-age.key
+creation_rules:
+  - path_regex: ^agents/[^/]+/secrets\.enc\.yaml$
+    age: >-
+      age1replace_with_your_deployer_host_public_key_000000000000000,
+      age1replace_with_your_admin_workstation_public_key_00000000000
